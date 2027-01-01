@@ -849,6 +849,13 @@ def generate_project_files():
     source_dir = get_uproject_folder() / "Source"
     if not source_dir.is_dir():
         return
+    # A content-only project can still have a Source directory.
+    project = get_uproject_path()
+    with project.open(encoding="utf-8-sig") as descriptor:
+        modules = json.load(descriptor).get("Modules")
+    if not isinstance(modules, list) or not modules:
+        return
+
     selector_path, is_custom = get_unreal_version_selector_path()
     if not selector_path or not selector_path.exists():
         pbtools.error_state(
@@ -858,7 +865,7 @@ def generate_project_files():
         [
             str(selector_path),
             "/projectfiles",
-            str(get_uproject_path()),
+            str(project),
         ]
     )
     # TODO: grab latest UnrealVersionSelector log from Saved\Logs, and print it out?
